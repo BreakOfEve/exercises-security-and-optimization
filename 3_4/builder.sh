@@ -16,4 +16,8 @@ trap 'rm -rf "$tmp_dir"' EXIT
 git clone "https://github.com/$github_repo.git" "$tmp_dir"
 
 docker build -t "$dockerhub_repo" "$tmp_dir"
+
+printf '%s\n' "$DOCKER_PWD" |
+    docker login -u "$DOCKER_USER" --password-stdin
+
 docker push "$dockerhub_repo"
