@@ -1,0 +1,26 @@
+
+FROM node:16.20.2-alpine AS build-stage
+
+WORKDIR /usr/src/app
+
+COPY code/example-frontend .
+
+ENV REACT_APP_BACKEND_URL=http://localhost:8080/
+
+RUN npm install && \
+    npm run build && \
+    npm install -g serve && \
+    rm -rf ./src/*
+
+
+FROM nginx:1.19-alpine
+
+COPY --from=build-stage /usr/src/app/build /usr/share/nginx/html
+
+COPY 3_89/nginx.conf /etc/nginx/nginx.conf
+
+RUN chown -R nginx:nginx /var/cache/nginx
+
+USER nginx
+
+EXPOSE 5001
